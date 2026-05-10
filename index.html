@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F4F0;
+      --surface: #FFFFFF;
+      --border: #E2E0D8;
+      --text: #1A1918;
+      --muted: #888580;
+      --accent: #1D9E75;
+      --accent-light: #E1F5EE;
+      --danger: #D85A30;
+      --danger-light: #FAECE7;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.4s 0.05s ease both;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 600;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .stat-value.green { color: var(--accent); }
+    .stat-value.orange { color: var(--danger); }
+
+    .input-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-row input:focus { border-color: var(--accent); }
+    .input-row input::placeholder { color: var(--muted); }
+
+    .priority-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pri-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pri-btn:hover { border-color: var(--text); color: var(--text); }
+    .pri-btn.active-high { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+    .pri-btn.active-medium { background: var(--amber-light); color: var(--amber); border-color: transparent; }
+    .pri-btn.active-low { background: var(--accent-light); color: var(--accent); border-color: transparent; }
+
+    .add-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--text);
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover { opacity: 0.85; }
+    .add-btn:active { transform: scale(0.97); }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.4s 0.15s ease both;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover { color: var(--text); border-color: var(--text); }
+    .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeUp 0.4s 0.2s ease both;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      transition: border-color 0.15s, opacity 0.2s;
+      animation: slideIn 0.25s ease both;
+    }
+
+    .task-item:hover { border-color: #C8C5BC; }
+    .task-item.done { opacity: 0.5; }
+
+    .check-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      padding: 0;
+    }
+
+    .check-btn:hover { border-color: var(--accent); }
+    .check-btn.checked { background: var(--accent); border-color: var(--accent); }
+
+    .check-btn.checked::after {
+      content: '';
+      width: 5px;
+      height: 9px;
+      border: 2px solid white;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translateY(-1px);
+      display: block;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .badge-high { background: var(--danger-light); color: var(--danger); }
+    .badge-medium { background: var(--amber-light); color: var(--amber); }
+    .badge-low { background: var(--accent-light); color: var(--accent); }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover { color: var(--danger); }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .stat-value { font-size: 20px; }
+      header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Task Manager</h1>
+      <p>Stay organized, get things done.</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total</div>
+        <div class="stat-value" id="s-total">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Done</div>
+        <div class="stat-value green" id="s-done">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Left</div>
+        <div class="stat-value orange" id="s-rem">0</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <input type="text" id="task-input" placeholder="What needs to be done?" />
+        <button class="add-btn" onclick="addTask()">+ Add</button>
+      </div>
+      <div class="priority-row">
+        <span style="font-size:12px; color:var(--muted); align-self:center; margin-right:4px;">Priority:</span>
+        <button class="pri-btn" data-p="high" onclick="setPriority('high', this)">High</button>
+        <button class="pri-btn active-medium" data-p="medium" onclick="setPriority('medium', this)">Medium</button>
+        <button class="pri-btn" data-p="low" onclick="setPriority('low', this)">Low</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
+      <button class="filter-btn" onclick="setFilter('done', this)">Done</button>
+      <button class="filter-btn" onclick="setFilter('high', this)">High priority</button>
+    </div>
+
+    <div class="task-list" id="task-list"></div>
+
+    <footer>Built with HTML · CSS · JavaScript</footer>
+  </div>
+
+  <script>
+    let tasks = [
+      { id: 1, text: 'Design the homepage layout', priority: 'high', done: false },
+      { id: 2, text: 'Build responsive navbar', priority: 'high', done: true },
+      { id: 3, text: 'Add CSS animations', priority: 'medium', done: false },
+      { id: 4, text: 'Test on mobile devices', priority: 'low', done: false },
+    ];
+
+    let filter = 'all';
+    let selectedPriority = 'medium';
+    let nextId = 5;
+
+    function setPriority(p, btn) {
+      selectedPriority = p;
+      document.querySelectorAll('.pri-btn').forEach(b => {
+        b.className = 'pri-btn';
+      });
+      btn.className = 'pri-btn active-' + p;
+    }
+
+    function addTask() {
+      const input = document.getElementById('task-input');
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      tasks.unshift({ id: nextId++, text, priority: selectedPriority, done: false });
+      input.value = '';
+      input.focus();
+      render();
+    }
+
+    document.getElementById('task-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    function toggleTask(id) {
+      const t = tasks.find(t => t.id === id);
+      if (t) t.done = !t.done;
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+    }
+
+    function setFilter(f, btn) {
+      filter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function render() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      document.getElementById('s-total').textContent = total;
+      document.getElementById('s-done').textContent = done;
+      document.getElementById('s-rem').textContent = total - done;
+
+      let visible = tasks;
+      if (filter === 'active') visible = tasks.filter(t => !t.done);
+      else if (filter === 'done') visible = tasks.filter(t => t.done);
+      else if (filter === 'high') visible = tasks.filter(t => t.priority === 'high');
+
+      const list = document.getElementById('task-list');
+      if (visible.length === 0) {
+        list.innerHTML = '<div class="empty"><div class="empty-icon">✓</div>No tasks here</div>';
+        return;
+      }
+
+      list.innerHTML = visible.map(t => `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <button class="check-btn ${t.done ? 'checked' : ''}" onclick="toggleTask(${t.id})" aria-label="Toggle task"></button>
+          <span class="task-text">${t.text}</span>
+          <span class="badge badge-${t.priority}">${t.priority}</span>
+          <button class="del-btn" onclick="deleteTask(${t.id})" aria-label="Delete task">×</button>
+        </div>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
